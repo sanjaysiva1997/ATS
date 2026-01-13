@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Posted Jobs - RecruitX{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recruiter_jobs.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="recruiter-jobs-container">
+    <!-- Header Section -->
+    <div class="jobs-header">
+        <div class="header-content">
+            <h1>📋 Posted Jobs</h1>
+            <p id="jobsCount" class="jobs-count">Loading...</p>
+        </div>
+        <div class="header-actions">
+            <a href="/recruiter/post-job" class="btn-primary">+ Post New Job</a>
+        </div>
+    </div>
+
+    <!-- Controls Section -->
+    <div class="jobs-controls">
+        <div class="search-filter">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search jobs by title or company...">
+        </div>
+        <div class="sort-controls">
+            <select id="sortSelect" class="sort-select">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="most-applications">Most Applications</option>
+                <option value="least-applications">Least Applications</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Jobs List Container -->
+    <div class="jobs-list-container">
+        <div id="jobsList" class="jobs-list">
+            <!-- Jobs will be loaded here by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon">📝</div>
+        <h2>No Jobs Posted Yet</h2>
+        <p>Start posting jobs to manage applications and view candidate matches</p>
+        <a href="/recruiter/post-job" class="btn-primary">Post Your First Job</a>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading your jobs...</p>
+    </div>
+</div>
+
+<!-- Candidate Details Modal -->
+<div id="candidateModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <button class="modal-close" id="modalClose">✕</button>
+        
+        <div class="modal-header">
+            <h2 id="modalCandidateName">Candidate Name</h2>
+            <span id="modalStatus" class="status-badge">Applied</span>
+        </div>
+
+        <div class="modal-body">
+            <!-- Candidate Info -->
+            <div class="candidate-info-section">
+                <h3>📋 Candidate Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Email</span>
+                        <span class="value" id="modalEmail">—</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Contact</span>
+                        <span class="value" id="modalContact">—</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Applied On</span>
+                        <span class="value" id="modalAppliedDate">—</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Experience</span>
+                        <span class="value" id="modalExperience">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Match Analysis Section -->
+            <div class="analysis-section">
+                <h3>📊 Match Analysis</h3>
+                
+                <div id="noAnalysis" class="no-analysis" style="display: none;">
+                    <p>Analysis not available yet</p>
+                </div>
+
+                <div id="analysisContent" style="display: none;">
+                    <!-- Overall Score -->
+                    <div class="overall-score-section">
+                        <div class="score-circle" id="modalOverallScore">—</div>
+                        <span class="score-label">Overall Match</span>
+                    </div>
+
+                    <!-- Score Breakdown -->
+                    <div class="score-breakdown">
+                        <h4>Score Breakdown</h4>
+                        <div class="breakdown-grid">
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Experience</span>
+                                <span class="breakdown-value" id="modalScoreExperience">—</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Skills</span>
+                                <span class="breakdown-value" id="modalScoreTechnical">—</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Achievements</span>
+                                <span class="breakdown-value" id="modalScoreAchievements">—</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Education</span>
+                                <span class="breakdown-value" id="modalScoreEducation">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Candidate Profile -->
+                    <div class="candidate-profile">
+                        <h4>👤 Candidate Profile</h4>
+                        <div class="profile-grid">
+                            <div class="profile-item">
+                                <span class="label">Current Role</span>
+                                <span class="value" id="modalCurrentRole">—</span>
+                            </div>
+                            <div class="profile-item">
+                                <span class="label">Location</span>
+                                <span class="value" id="modalCandidateLocation">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="skills-section">
+                        <h4>💻 Technical Skills</h4>
+                        <p id="modalTechnicalSkills" class="skills-text">—</p>
+                    </div>
+
+                    <!-- Achievements -->
+                    <div class="achievements-section">
+                        <h4>🏆 Key Achievements</h4>
+                        <p id="modalKeyAchievements" class="achievements-text">—</p>
+                    </div>
+
+                    <!-- Fit Reasoning -->
+                    <div class="reasoning-section">
+                        <h4>💡 Fit Reasoning</h4>
+                        <p id="modalFitReasoning" class="reasoning-text">—</p>
+                    </div>
+
+                    <!-- Resume Link -->
+                    <div class="resume-action">
+                        <a href="#" id="modalResumeLink" class="btn-secondary" target="_blank">📥 View Resume</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Management -->
+            <div class="status-management-section">
+                <h3>📌 Manage Application Status</h3>
+                <div class="status-buttons">
+                    <button class="status-btn status-applied" data-status="Applied">Applied</button>
+                    <button class="status-btn status-under-review" data-status="Under Review">Under Review</button>
+                    <button class="status-btn status-interview" data-status="Interview">Interview</button>
+                    <button class="status-btn status-accepted" data-status="Accepted">Accepted</button>
+                    <button class="status-btn status-rejected" data-status="Rejected">Rejected</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/recruiter_jobs.js') }}"></script>
+{% endblock %}
